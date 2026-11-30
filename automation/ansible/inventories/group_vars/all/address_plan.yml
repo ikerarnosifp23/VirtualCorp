@@ -1,0 +1,11 @@
+# Plan de direcciones leído de configs/address-plan.tsv (única fuente).
+# Cada fila: [nombre, red, ip, mac, tipo]
+address_plan_file: "{{ inventory_dir }}/../../../configs/address-plan.tsv"
+address_plan: >-
+  {{ lookup('ansible.builtin.file', address_plan_file).splitlines()
+     | reject('match', '^\s*(#|nombre\s|$)')
+     | map('split') | list }}
+address_reservations: "{{ address_plan | selectattr('4', 'equalto', 'reserva') | list }}"
+
+# Servidor DHCP al que apuntan los relays
+dhcp_server_ip: 10.3.0.136

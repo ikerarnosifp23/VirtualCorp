@@ -1,0 +1,2 @@
+dhcp_relays:
+  - { name: vcorp-planta00, interface: ether4, local_address: 10.3.0.1 }

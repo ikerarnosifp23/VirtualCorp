@@ -1,0 +1,6 @@
+kea_interface: eth0
+kea_domain: vcorp.local
+kea_dns_servers: []
+kea_valid_lifetime: 3600
+kea_subnets: []
+kea_config_file: /etc/kea/kea-dhcp4.conf

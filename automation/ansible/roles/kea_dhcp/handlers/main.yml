@@ -1,0 +1,5 @@
+---
+- name: Reiniciar Kea
+  ansible.builtin.service:
+    name: kea-dhcp4-server
+    state: restarted

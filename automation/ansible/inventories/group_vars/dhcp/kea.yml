@@ -1,0 +1,19 @@
+# =========================================================
+# Kea DHCP - ámbitos de la delegación 03
+# Las reservas salen de configs/address-plan.tsv
+# =========================================================
+kea_interface: eth0
+kea_domain: vcorp.local
+kea_dns_servers:
+  - 10.3.0.137        # dns01 (actividad siguiente)
+kea_valid_lifetime: 3600
+
+# name = nombre de la red en el plan de direcciones
+kea_subnets:
+  - { id: 1, name: privada,      subnet: 10.3.0.128/26, gateway: 10.3.0.129, pool: 10.3.0.150 - 10.3.0.190 }
+  - { id: 2, name: dmz,          subnet: 10.3.0.192/27, gateway: 10.3.0.193, pool: 10.3.0.210 - 10.3.0.222 }
+  - { id: 3, name: pl0,          subnet: 10.3.0.0/25,   gateway: 10.3.0.1,   pool: 10.3.0.70 - 10.3.0.126 }
+  - { id: 4, name: pl1,          subnet: 10.3.1.0/24,   gateway: 10.3.1.1,   pool: 10.3.1.100 - 10.3.1.250 }
+  - { id: 5, name: pl2,          subnet: 10.3.2.0/24,   gateway: 10.3.2.1,   pool: 10.3.2.100 - 10.3.2.250 }
+  - { id: 6, name: pl3,          subnet: 10.3.3.0/25,   gateway: 10.3.3.1,   pool: 10.3.3.70 - 10.3.3.126 }
+  - { id: 7, name: pl3_direccio, subnet: 10.3.3.128/25, gateway: 10.3.3.129, pool: 10.3.3.140 - 10.3.3.250 }

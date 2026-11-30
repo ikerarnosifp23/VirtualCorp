@@ -11,11 +11,26 @@ all:
             - mikrotik2
             - mikrotik3
     routeros:
+      vars:
+        ansible_connection: ansible.netcommon.network_cli
+        ansible_network_os: community.routeros.routeros
+        ansible_user: sysadmin+cet1024w
+        ansible_ssh_private_key_file: "{{ lookup('env', 'HOME') }}/.ssh/vcorp_sysadmin"
       hosts:
         mikrotik0:
-          ansible_connection: ansible.netcommon.network_cli
-          ansible_network_os: community.routeros.routeros
           ansible_host: 127.0.0.1
           ansible_port: 2200
-          ansible_user: sysadmin+cet1024w
+        # mikrotik1-3 se alcanzan por la VPN WireGuard (enlaces 10.3.0.224/28)
+        mikrotik1:
+          ansible_host: 10.3.0.226
+        mikrotik2:
+          ansible_host: 10.3.0.230
+        mikrotik3:
+          ansible_host: 10.3.0.234
+    dhcp:
+      hosts:
+        dhcp01:
+          ansible_host: 10.3.0.136
+          ansible_user: root
           ansible_ssh_private_key_file: "{{ lookup('env', 'HOME') }}/.ssh/vcorp_sysadmin"
+          ansible_ssh_common_args: "-o StrictHostKeyChecking=accept-new"

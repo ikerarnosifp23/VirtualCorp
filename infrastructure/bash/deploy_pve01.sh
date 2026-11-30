@@ -123,7 +123,7 @@ rm -f "$AUTO_ISO"
 
 "$VBOXMANAGE_BIN" modifyvm "$PVE_NAME" \
     --memory "$PVE_MEMORY" --cpus "$PVE_CPUS" \
-    --nested-hw-virt on \
+    --nested-hw-virt on --nicpromisc1 allow-all \
     --nic1 intnet --intnet1 "$PVE_NETWORK" --macaddress1 "$PVE_MAC" \
     --cableconnected1 on \
     --graphicscontroller vmsvga --vram 32 \

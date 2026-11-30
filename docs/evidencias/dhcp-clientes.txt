@@ -1,0 +1,6 @@
+websrv  08:00:27:03:00:c5  ->  10.3.0.197,2,websrv
+expo1  08:00:27:03:00:21  ->  10.3.0.33,3,expo1
+dev1  08:00:27:e1:3a:b0  ->  10.3.1.100,4,tpl-debian-desktop
+dev2  08:00:27:2d:87:03  ->  10.3.2.100,5,tpl-debian-desktop
+dept1  08:00:27:77:e6:f5  ->  10.3.3.70,6,tpl-debian-desktop
+direccio1  08:00:27:01:a5:c0  ->  10.3.3.140,7,tpl-debian-desktop

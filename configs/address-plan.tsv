@@ -1,0 +1,25 @@
+# VirtualCorp - Delegación 03 - Plan de direcciones fijas
+# tipo: fija = IP configurada en el propio equipo (arranca antes que el DHCP)
+#       reserva = IP entregada por Kea según la MAC
+# MAC de las reservas: 08:00:27:03:<3r octeto en hex>:<4o octeto en hex>
+nombre	red	ip	mac	tipo
+pve01	privada	10.3.0.133	08:00:27:03:01:33	fija
+dhcp01	privada	10.3.0.136	-	fija
+dns01	privada	10.3.0.137	-	fija
+dbsrv	privada	10.3.0.134	08:00:27:03:00:86	reserva
+infosrv	privada	10.3.0.135	08:00:27:03:00:87	reserva
+websrv	dmz	10.3.0.197	08:00:27:03:00:c5	reserva
+expo1	pl0	10.3.0.33	08:00:27:03:00:21	reserva
+expo2	pl0	10.3.0.34	08:00:27:03:00:22	reserva
+expo3	pl0	10.3.0.35	08:00:27:03:00:23	reserva
+expo4	pl0	10.3.0.36	08:00:27:03:00:24	reserva
+printer0	pl0	10.3.0.65	08:00:27:03:00:41	reserva
+p1web1	pl1	10.3.1.10	08:00:27:03:01:0a	reserva
+p1data1	pl1	10.3.1.11	08:00:27:03:01:0b	reserva
+p1web2	pl1	10.3.1.12	08:00:27:03:01:0c	reserva
+p1data2	pl1	10.3.1.13	08:00:27:03:01:0d	reserva
+printer1	pl1	10.3.1.65	08:00:27:03:01:41	reserva
+p2web1	pl2	10.3.2.10	08:00:27:03:02:0a	reserva
+p2data1	pl2	10.3.2.11	08:00:27:03:02:0b	reserva
+printer2	pl2	10.3.2.65	08:00:27:03:02:41	reserva
+printer3	pl3	10.3.3.65	08:00:27:03:03:41	reserva

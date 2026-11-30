@@ -1,0 +1,22 @@
+---
+# Para cada relay: si no existe se crea; si existe con otros valores o
+# desactivado se corrige; si ya está bien no se toca.
+- name: Comprobar si cada relay ya está bien configurado
+  community.routeros.command:
+    commands:
+      - ':put [:len [/ip dhcp-relay find where name="{{ item.name }}" interface="{{ item.interface }}" dhcp-server="{{ dhcp_server_ip }}" local-address="{{ item.local_address }}" disabled=no]]'
+  loop: "{{ dhcp_relays | default([]) }}"
+  loop_control:
+    label: "{{ item.name }}"
+  register: relay_check
+  changed_when: false
+
+- name: Crear o corregir los relays que no están bien
+  community.routeros.command:
+    commands:
+      - ':if ([:len [/ip dhcp-relay find where name="{{ item.item.name }}"]] = 0) do={/ip dhcp-relay add name="{{ item.item.name }}" interface={{ item.item.interface }} dhcp-server={{ dhcp_server_ip }} local-address={{ item.item.local_address }} disabled=no} else={/ip dhcp-relay set [find where name="{{ item.item.name }}"] interface={{ item.item.interface }} dhcp-server={{ dhcp_server_ip }} local-address={{ item.item.local_address }} disabled=no}'
+  loop: "{{ relay_check.results }}"
+  loop_control:
+    label: "{{ item.item.name }}"
+  when: item.stdout[0] | trim == "0"
+  changed_when: true

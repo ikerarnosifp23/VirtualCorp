@@ -1,0 +1,28 @@
+---
+- name: Instalar Python si el contenedor no lo tiene (lo necesita Ansible)
+  ansible.builtin.raw: test -x /usr/bin/python3 || (apt-get update && apt-get install -y python3)
+  register: kea_python
+  changed_when: "'Setting up python3' in kea_python.stdout"
+
+- name: Instalar Kea DHCPv4
+  ansible.builtin.apt:
+    name: kea-dhcp4-server
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Escribir la configuración de Kea (se valida antes de guardarla)
+  ansible.builtin.template:
+    src: kea-dhcp4.conf.j2
+    dest: "{{ kea_config_file }}"
+    owner: root
+    group: _kea
+    mode: "0640"
+    validate: kea-dhcp4 -t %s
+  notify: Reiniciar Kea
+
+- name: Arrancar Kea y activarlo al iniciar
+  ansible.builtin.service:
+    name: kea-dhcp4-server
+    state: started
+    enabled: true
