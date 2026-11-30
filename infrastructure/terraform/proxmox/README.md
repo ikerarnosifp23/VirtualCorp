@@ -14,6 +14,9 @@ pveum user token add terraform@pve tf --privsep 0
 
 El token lo guardo en `terraform.local.tfvars` (permisos 600, ignorado por Git):
 
+    proxmox_api_token = "terraform@pve!tf=SECRETO"
+
+
 ## Uso
 
 Con la VPN WireGuard activa:
