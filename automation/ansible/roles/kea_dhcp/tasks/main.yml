@@ -4,6 +4,49 @@
   register: kea_python
   changed_when: "'Setting up python3' in kea_python.stdout"
 
+# ---------------------------------------------------------
+# Reservas de los contenedores de Terraform (dhcp01, dns01...)
+# Se leen del inventario que genera Terraform (proxmox_lxc.yml).
+# ---------------------------------------------------------
+- name: Leer los servicios de Terraform del inventario generado
+  ansible.builtin.set_fact:
+    kea_tf_reservations: >-
+      {{ kea_tf_reservations | default([]) + [{
+           'hostname': hostvars[item].hostname,
+           'mac': hostvars[item].vcorp_mac_address | default('') | lower,
+           'network': hostvars[item].vcorp_network | default(''),
+           'cidr': hostvars[item].vcorp_ipv4_cidr | default(''),
+           'ip': (hostvars[item].vcorp_ipv4_cidr.split('/')[0]
+                  if hostvars[item].vcorp_ipv4_cidr is defined else
+                  (terraform_service_ip_assignments
+                   | selectattr('hostname', 'equalto', hostvars[item].hostname)
+                   | map(attribute='ip_address') | first | default('')))
+         }] }}
+  loop: "{{ groups['terraform_services'] | default([]) }}"
+
+- name: Validar MAC, red, IP única y que la IP quede fuera del pool
+  ansible.builtin.assert:
+    that:
+      - item.mac is match('^([0-9a-f]{2}:){5}[0-9a-f]{2}$')
+      - item.network in (kea_subnets | map(attribute='name') | list)
+      - item.ip | length > 0
+      - item.cidr | length > 0 or
+        (terraform_service_ip_assignments | selectattr('hostname', 'equalto', item.hostname) | list | length) == 1
+      - (_ip_n | int) < (_p0_n | int) or (_ip_n | int) > (_p1_n | int)
+    fail_msg: "La reserva de {{ item.hostname }} no es válida (MAC, red, IP o dentro del pool)."
+    quiet: true
+  loop: "{{ kea_tf_reservations | default([]) }}"
+  loop_control:
+    label: "{{ item.hostname }} {{ item.mac }} -> {{ item.ip }}"
+  vars:
+    _pool: "{{ (kea_subnets | selectattr('name', 'equalto', item.network) | first | default({'pool': '0.0.0.0 - 0.0.0.0'})).pool.split('-') | map('trim') | list }}"
+    _ip_o: "{{ (item.ip if item.ip | length > 0 else '0.0.0.0').split('.') | map('int') | list }}"
+    _p0_o: "{{ _pool[0].split('.') | map('int') | list }}"
+    _p1_o: "{{ _pool[1].split('.') | map('int') | list }}"
+    _ip_n: "{{ _ip_o[0] * 16777216 + _ip_o[1] * 65536 + _ip_o[2] * 256 + _ip_o[3] }}"
+    _p0_n: "{{ _p0_o[0] * 16777216 + _p0_o[1] * 65536 + _p0_o[2] * 256 + _p0_o[3] }}"
+    _p1_n: "{{ _p1_o[0] * 16777216 + _p1_o[1] * 65536 + _p1_o[2] * 256 + _p1_o[3] }}"
+
 - name: Instalar Kea DHCPv4
   ansible.builtin.apt:
     name: kea-dhcp4-server

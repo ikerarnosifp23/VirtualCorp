@@ -1,0 +1,15 @@
+# Zonas que sirve BIND. kind: lan (interna), com (DMZ), floor (subzona de planta)
+bind_lan_zone: "{{ bind_delegacio }}.lan"
+bind_com_zone: "{{ bind_delegacio }}.com"
+bind_zones:
+  - { name: "{{ bind_lan_zone }}", kind: lan }
+  - { name: "{{ bind_com_zone }}", kind: com }
+  - { name: "planta00.{{ bind_lan_zone }}", kind: floor, floor: planta00 }
+  - { name: "planta01.{{ bind_lan_zone }}", kind: floor, floor: planta01 }
+  - { name: "planta02.{{ bind_lan_zone }}", kind: floor, floor: planta02 }
+  - { name: "planta03.{{ bind_lan_zone }}", kind: floor, floor: planta03 }
+
+# Número de serie del SOA: sale de los datos de las zonas.
+# Solo cambia si cambia el plan de direcciones o el nombre/TTL,
+# así una segunda ejecución sin cambios no reescribe las zonas.
+bind_serial: "{{ ((address_plan | to_json) ~ bind_delegacio ~ bind_ttl) | hash('sha1') | truncate(7, True, '') | int(base=16) }}"

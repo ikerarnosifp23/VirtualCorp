@@ -1,0 +1,32 @@
+; Zona {{ item.name }} - generada por Ansible (rol bind_dns). No editar a mano.
+$TTL {{ bind_ttl }}
+@   IN  SOA  dns01.{{ bind_lan_zone }}. hostmaster.{{ bind_lan_zone }}. (
+        {{ bind_serial }} ; serie
+        {{ bind_soa_refresh }} ; refresh
+        {{ bind_soa_retry }} ; retry
+        {{ bind_soa_expire }} ; expire
+        {{ bind_soa_negative_ttl }} ) ; TTL negativo
+    IN  NS   dns01.{{ bind_lan_zone }}.
+
+{% if item.kind == 'lan' %}
+; Servidores de la zona privada y de la DMZ
+{%   for r in address_plan if r[1] in bind_lan_networks %}
+{{ '%-12s' | format(r[0]) }} IN  A  {{ r[2] }}
+{%   endfor %}
+
+; Delegación de las subzonas de planta (el mismo dns01 es autoritativo)
+{%   for f in bind_floor_zones.values() | unique | sort %}
+{{ '%-12s' | format(f) }} IN  NS  dns01.{{ bind_lan_zone }}.
+{%   endfor %}
+{% elif item.kind == 'com' %}
+; Equipos públicos de la DMZ
+{%   for r in address_plan if r[1] in bind_com_networks %}
+{{ '%-12s' | format(r[0]) }} IN  A  {{ r[2] }}
+{%   endfor %}
+www          IN  CNAME  websrv
+{% else %}
+; Equipos de la {{ item.floor }} (la impresora se publica como "printer")
+{%   for r in address_plan if bind_floor_zones.get(r[1]) == item.floor %}
+{{ '%-12s' | format('printer' if r[0] is match('^printer[0-9]*$') else r[0]) }} IN  A  {{ r[2] }}
+{%   endfor %}
+{% endif %}

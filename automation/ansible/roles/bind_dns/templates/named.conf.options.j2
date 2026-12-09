@@ -1,0 +1,34 @@
+// Generado por Ansible (rol bind_dns). No editar a mano.
+acl "vcorp" {
+    localhost;
+{% for n in bind_trusted_networks %}
+    {{ n }};
+{% endfor %}
+};
+
+options {
+    directory "/var/cache/bind";
+
+    listen-on { any; };
+    listen-on-v6 { none; };
+
+    // Solo las redes de VirtualCorp pueden consultar y usar la recursión
+    allow-query { vcorp; };
+    allow-query-cache { vcorp; };
+    recursion yes;
+    allow-recursion { vcorp; };
+
+    // Nadie puede copiar las zonas (no hay DNS secundario)
+    allow-transfer { none; };
+
+    // Dominios externos: se reenvían a 8.8.8.8
+    forwarders {
+{% for f in bind_forwarders %}
+        {{ f }};
+{% endfor %}
+    };
+    forward only;
+
+    dnssec-validation auto;
+    version "no disponible";
+};

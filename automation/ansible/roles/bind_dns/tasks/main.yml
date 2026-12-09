@@ -1,0 +1,72 @@
+---
+- name: Comprobar que se ha puesto el nombre de la delegación
+  ansible.builtin.assert:
+    that:
+      - bind_delegacio | length > 0
+      - bind_delegacio != 'CAMBIAR'
+    fail_msg: "Pon el nombre de la delegación en bind_delegacio."
+
+# Antes de instalar BIND, dns01 no puede resolver con su propio DNS
+# (el DHCP le da 10.3.0.137, que es él mismo). Solo la primera vez.
+- name: Usar 8.8.8.8 mientras BIND no está instalado
+  ansible.builtin.shell: printf 'nameserver 8.8.8.8\n' > /etc/resolv.conf
+  args:
+    creates: /usr/sbin/named
+
+- name: Instalar BIND9 y sus herramientas
+  ansible.builtin.apt:
+    name: [bind9, bind9-utils, bind9-dnsutils]
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Carpeta de las zonas
+  ansible.builtin.file:
+    path: "{{ bind_zone_dir }}"
+    state: directory
+    owner: root
+    group: bind
+    mode: "0755"
+
+- name: Escribir las zonas (se validan con named-checkzone antes de guardarlas)
+  ansible.builtin.template:
+    src: zone.db.j2
+    dest: "{{ bind_zone_dir }}/db.{{ item.name }}"
+    owner: root
+    group: bind
+    mode: "0644"
+    validate: "named-checkzone {{ item.name }} %s"
+  loop: "{{ bind_zones }}"
+  loop_control:
+    label: "{{ item.name }}"
+  notify: Recargar BIND
+
+- name: Escribir las opciones (se validan con named-checkconf)
+  ansible.builtin.template:
+    src: named.conf.options.j2
+    dest: /etc/bind/named.conf.options
+    owner: root
+    group: bind
+    mode: "0644"
+    validate: named-checkconf %s
+  notify: Recargar BIND
+
+- name: Escribir la lista de zonas (se valida con named-checkconf)
+  ansible.builtin.template:
+    src: named.conf.local.j2
+    dest: /etc/bind/named.conf.local
+    owner: root
+    group: bind
+    mode: "0644"
+    validate: named-checkconf %s
+  notify: Recargar BIND
+
+- name: Comprobar la configuración completa con las zonas
+  ansible.builtin.command: named-checkconf -z /etc/bind/named.conf
+  changed_when: false
+
+- name: Arrancar BIND y activarlo al iniciar
+  ansible.builtin.service:
+    name: named
+    state: started
+    enabled: true

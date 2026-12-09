@@ -126,7 +126,7 @@ Primero Terraform crea dhcp01 y después se ejecuta `playbooks/configure_dhcp_dn
 
 `configs/address-plan.tsv` es la única fuente de las IPs fijas. Kea saca de ahí las reservas. Las MAC siguen la regla `08:00:27:03:<3r octeto en hex>:<4o octeto en hex>`. pve01, dhcp01 y dns01 tienen la IP puesta en el propio equipo, porque tienen que arrancar antes que el DHCP.
 
-## Ámbitos (inventories/group_vars/dhcp/kea.yml)
+## Ámbitos (inventories/group_vars/kea_dhcp/kea.yml)
 
 | Red | Subred | Gateway | Pool |
 |---|---|---|---|
@@ -166,3 +166,79 @@ En `docs/evidencias/dhcp-clientes.txt` y `dhcp-reserva.txt`:
 - **Los clones tenían MAC aleatorias.** Les pongo la del plan con el rol `vbox_macs`.
 - **La red del instituto cortaba algunas descargas** (Terraform y la plantilla). Repitiendo la descarga funcionó.
 - **Los escritorios se llaman `tpl-debian-desktop`.** Heredan el nombre del template. Queda pendiente cambiarlo.
+
+# Actividad 5 - DNS con BIND9
+
+Delegación: **ikerarnosifp23**. Zonas: `ikerarnosifp23.lan`, `ikerarnosifp23.com` y las subzonas `planta00` a `planta03` de `.lan`.
+
+## Cómo se despliega
+
+```bash
+make deploy_dns
+```
+
+Terraform crea dhcp01 y dns01 y genera el inventario `inventories/proxmox_lxc.yml`. Después se ejecuta `playbooks/configure_dhcp_dns.yml`, que ahora tiene 5 partes:
+
+1. **vbox_macs:** igual que en la actividad 4.
+2. **kea_dhcp:** igual que antes, pero ahora también añade las reservas de los servicios creados con Terraform.
+3. **dhcp_relay:** igual que en la actividad 4.
+4. **Reinicio de dns01:** si dns01 no contesta en 10.3.0.137 (la primera vez coge una IP del pool), se reinicia con `pct reboot 202` desde pve01 para que pida la IP reservada. Si ya contesta, se salta.
+5. **bind_dns:** instala y configura BIND9 en dns01.
+
+`ansible.cfg` ahora carga toda la carpeta `inventories/`, así se juntan `lab.yml` (routers, pve01) y el inventario de Terraform.
+
+## Reservas de Kea para dns01
+
+En `configs/address-plan.tsv` dhcp01 y dns01 tienen el tipo `terraform` y no tienen MAC, porque la MAC la sabe Terraform. El rol `kea_dhcp` recorre el grupo `terraform_services` y para cada equipo coge:
+
+- la MAC y la red del inventario de Terraform,
+- la IP de `inventories/group_vars/all/terraform_services.yml` (`terraform_service_ip_assignments`).
+
+Antes de escribir la configuración comprueba que la MAC tiene buen formato, que la red existe en Kea, que hay una sola IP para el equipo y que la IP no está dentro del pool. dhcp01 también tiene su reserva (con su IP fija, que sale del inventario), aunque no la usa porque no pide IP por DHCP.
+
+## Zonas
+
+Todos los registros salen del plan de direcciones, no hay ninguna IP escrita a mano en las plantillas.
+
+| Zona | Qué tiene |
+|---|---|
+| ikerarnosifp23.lan | servidores de la red privada y de la DMZ (pve01, dbsrv, infosrv, dhcp01, dns01, websrv) y la delegación de las 4 plantas |
+| ikerarnosifp23.com | websrv y `www` (CNAME a websrv) |
+| planta00.ikerarnosifp23.lan | expo1-4 y `printer` |
+| planta01.ikerarnosifp23.lan | p1web1, p1data1, p1web2, p1data2 y `printer` |
+| planta02.ikerarnosifp23.lan | p2web1, p2data1 y `printer` |
+| planta03.ikerarnosifp23.lan | `printer` (dirección va dentro de la planta 3) |
+
+Las impresoras se llaman `printer0..3` en el plan, pero en su zona se publican como `printer`, por ejemplo `printer.planta02.ikerarnosifp23.lan`. En la `.com` solo va la DMZ, porque es lo único que tendría que verse desde fuera.
+
+Valores del SOA: TTL 3600, refresh 3600, retry 900, expire 604800 y TTL negativo 300. El número de serie se calcula con un hash de los datos del plan, así solo cambia cuando cambia algo y una segunda ejecución no reescribe las zonas.
+
+## Seguridad de BIND
+
+- `acl vcorp` = localhost + 10.3.0.0/16 (todas las redes de la delegación y la VPN 10.3.10.0/24).
+- Solo `vcorp` puede consultar y usar la recursión (`allow-query`, `allow-recursion`, `allow-query-cache`). Así no es un resolvedor abierto.
+- `allow-transfer { none; }`: nadie puede descargarse las zonas enteras.
+- Lo que no es nuestro se reenvía a 8.8.8.8 con `forward only`.
+- No escucha en IPv6 y no enseña la versión.
+
+Las zonas se validan con `named-checkzone` y la configuración con `named-checkconf` antes de guardarlas. Si algo está mal, Ansible no lo copia y BIND sigue con la configuración anterior. Solo se recarga BIND (`rndc reload`) cuando cambia algo.
+
+## Pruebas
+
+Ficheros en `docs/evidencias/`:
+
+- `dns-zonas.txt`: las 6 zonas dan su SOA y su NS desde el portátil por la VPN.
+- `dns-registros.txt`: 14 nombres de todas las zonas dan la IP del plan.
+- `dns-externo.txt`: example.com y google.com se resuelven por el reenviador.
+- `dns-recursion.txt`: desde una IP de fuera (192.168.99.1, puesta un momento en dhcp01) las consultas dan `REFUSED`; desde 10.3.0.136 dan `NOERROR`.
+- `dns-clientes.txt`: un equipo de cada red (DMZ, planta 0, 1, 2, 3 y dirección) tiene `nameserver 10.3.0.137` por DHCP y resuelve nombres internos y externos.
+- `dns-reinicio.txt`: después de `pct reboot 202` dns01 vuelve con la .137 y BIND arranca solo.
+- `dns-terraform-plan.txt`: `terraform plan` sin cambios.
+- El playbook ejecutado dos veces da `changed=0` la segunda vez.
+
+## Problemas
+
+- **dns01 no cogía IP.** Después de reiniciar pve01, Kea arrancaba antes de que `eth0` estuviera lista, no abría el socket y no contestaba a nadie (`DHCPSRV_OPEN_SOCKET_FAIL`). Le he puesto a Kea que reintente abrir la interfaz (`service-sockets-max-retries: 60`, cada 5 segundos). Esto también afectaba a la actividad 4.
+- **La primera vez dns01 coge una IP del pool**, porque arranca antes de que exista su reserva. Lo arregla la parte 4 del playbook reiniciándolo.
+- **dns01 no podía instalar paquetes** porque su DNS (el que le da Kea) es él mismo y BIND todavía no estaba. Antes de instalar se pone 8.8.8.8 en `/etc/resolv.conf`, solo la primera vez.
+- **La prueba de resolvedor abierto no se podía hacer desde el propio dns01**, porque BIND cuenta todas sus IPs como `localhost`. La hice desde dhcp01 con una IP falsa y una ruta temporal en dns01.

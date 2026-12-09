@@ -1,0 +1,48 @@
+===== 10.3.0.197
+nameserver 10.3.0.137
+10.3.0.137      dns01.ikerarnosifp23.lan
+10.3.0.197      websrv.ikerarnosifp23.com www.ikerarnosifp23.com
+10.3.0.65       printer.planta00.ikerarnosifp23.lan
+10.3.3.65       printer.planta03.ikerarnosifp23.lan
+2606:4700:10::ac42:93f3 example.com
+2606:4700:10::6814:179a example.com
+===== 10.3.0.33
+nameserver 10.3.0.137
+10.3.0.137      dns01.ikerarnosifp23.lan
+10.3.0.197      websrv.ikerarnosifp23.com www.ikerarnosifp23.com
+10.3.0.65       printer.planta00.ikerarnosifp23.lan
+10.3.3.65       printer.planta03.ikerarnosifp23.lan
+2606:4700:10::ac42:93f3 example.com
+2606:4700:10::6814:179a example.com
+===== 10.3.1.10
+nameserver 10.3.0.137
+10.3.0.137      dns01.ikerarnosifp23.lan
+10.3.0.197      websrv.ikerarnosifp23.com www.ikerarnosifp23.com
+10.3.0.65       printer.planta00.ikerarnosifp23.lan
+10.3.3.65       printer.planta03.ikerarnosifp23.lan
+2606:4700:10::6814:179a example.com
+2606:4700:10::ac42:93f3 example.com
+===== 10.3.2.10
+nameserver 10.3.0.137
+10.3.0.137      dns01.ikerarnosifp23.lan
+10.3.0.197      websrv.ikerarnosifp23.com www.ikerarnosifp23.com
+10.3.0.65       printer.planta00.ikerarnosifp23.lan
+10.3.3.65       printer.planta03.ikerarnosifp23.lan
+2606:4700:10::ac42:93f3 example.com
+2606:4700:10::6814:179a example.com
+===== 10.3.3.70
+nameserver 10.3.0.137
+10.3.0.137      dns01.ikerarnosifp23.lan
+10.3.0.197      websrv.ikerarnosifp23.com www.ikerarnosifp23.com
+10.3.0.65       printer.planta00.ikerarnosifp23.lan
+10.3.3.65       printer.planta03.ikerarnosifp23.lan
+2606:4700:10::6814:179a example.com
+2606:4700:10::ac42:93f3 example.com
+===== 10.3.3.140
+nameserver 10.3.0.137
+10.3.0.137      dns01.ikerarnosifp23.lan
+10.3.0.197      websrv.ikerarnosifp23.com www.ikerarnosifp23.com
+10.3.0.65       printer.planta00.ikerarnosifp23.lan
+10.3.3.65       printer.planta03.ikerarnosifp23.lan
+2606:4700:10::6814:179a example.com
+2606:4700:10::ac42:93f3 example.com

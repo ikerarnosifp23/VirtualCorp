@@ -1,0 +1,14 @@
+dns01.ikerarnosifp23.lan -> 10.3.0.137 
+dhcp01.ikerarnosifp23.lan -> 10.3.0.136 
+pve01.ikerarnosifp23.lan -> 10.3.0.133 
+dbsrv.ikerarnosifp23.lan -> 10.3.0.134 
+websrv.ikerarnosifp23.lan -> 10.3.0.197 
+websrv.ikerarnosifp23.com -> 10.3.0.197 
+www.ikerarnosifp23.com -> websrv.ikerarnosifp23.com. 10.3.0.197 
+expo1.planta00.ikerarnosifp23.lan -> 10.3.0.33 
+printer.planta00.ikerarnosifp23.lan -> 10.3.0.65 
+p1web1.planta01.ikerarnosifp23.lan -> 10.3.1.10 
+printer.planta01.ikerarnosifp23.lan -> 10.3.1.65 
+p2web1.planta02.ikerarnosifp23.lan -> 10.3.2.10 
+printer.planta02.ikerarnosifp23.lan -> 10.3.2.65 
+printer.planta03.ikerarnosifp23.lan -> 10.3.3.65 

@@ -1,0 +1,13 @@
+bind_delegacio: ""
+bind_ns_ip: ""
+bind_trusted_networks: []
+bind_forwarders: [8.8.8.8]
+bind_floor_zones: {}
+bind_lan_networks: []
+bind_com_networks: []
+bind_ttl: 3600
+bind_soa_refresh: 3600
+bind_soa_retry: 900
+bind_soa_expire: 604800
+bind_soa_negative_ttl: 300
+bind_zone_dir: /etc/bind/zones

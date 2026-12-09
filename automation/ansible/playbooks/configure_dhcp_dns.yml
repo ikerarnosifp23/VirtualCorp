@@ -6,7 +6,7 @@
     - vbox_macs
 
 - name: 2. Instalar y configurar Kea DHCP en dhcp01
-  hosts: dhcp
+  hosts: kea_dhcp
   gather_facts: false
   roles:
     - kea_dhcp
@@ -16,3 +16,34 @@
   gather_facts: false
   roles:
     - dhcp_relay
+
+- name: 4. Hacer que dns01 coja su IP reservada (solo si aún no la tiene)
+  hosts: localhost
+  gather_facts: false
+  tasks:
+    - name: Comprobar si dns01 responde en su IP reservada
+      ansible.builtin.wait_for:
+        host: "{{ hostvars['dns01'].ansible_host }}"
+        port: 22
+        timeout: 10
+      register: dns01_ssh
+      ignore_errors: true
+
+    - name: Reiniciar el contenedor para que pida la IP otra vez
+      ansible.builtin.command: "pct reboot {{ dns01_vm_id }}"
+      delegate_to: pve01
+      when: dns01_ssh is failed
+      changed_when: true
+
+    - name: Esperar a que dns01 responda en su IP reservada
+      ansible.builtin.wait_for:
+        host: "{{ hostvars['dns01'].ansible_host }}"
+        port: 22
+        timeout: 180
+      when: dns01_ssh is failed
+
+- name: 5. Instalar y configurar BIND9 en dns01
+  hosts: bind_dns
+  gather_facts: false
+  roles:
+    - bind_dns

@@ -4,8 +4,8 @@
 # MAC de las reservas: 08:00:27:03:<3r octeto en hex>:<4o octeto en hex>
 nombre	red	ip	mac	tipo
 pve01	privada	10.3.0.133	08:00:27:03:01:33	fija
-dhcp01	privada	10.3.0.136	-	fija
-dns01	privada	10.3.0.137	-	fija
+dhcp01	privada	10.3.0.136	-	terraform
+dns01	privada	10.3.0.137	-	terraform
 dbsrv	privada	10.3.0.134	08:00:27:03:00:86	reserva
 infosrv	privada	10.3.0.135	08:00:27:03:00:87	reserva
 websrv	dmz	10.3.0.197	08:00:27:03:00:c5	reserva

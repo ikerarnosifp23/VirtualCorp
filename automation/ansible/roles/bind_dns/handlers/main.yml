@@ -1,0 +1,4 @@
+---
+- name: Recargar BIND
+  ansible.builtin.command: rndc reload
+  changed_when: true

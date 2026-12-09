@@ -1,0 +1,10 @@
+# Conexión a los contenedores LXC que crea Terraform (por la VPN).
+# La IP de administración sale de la propia IP estática (vcorp_ipv4_cidr)
+# o, si el contenedor usa DHCP, de terraform_service_ip_assignments.
+ansible_user: root
+ansible_ssh_private_key_file: "{{ lookup('env', 'HOME') }}/.ssh/vcorp_sysadmin"
+ansible_ssh_common_args: "-o StrictHostKeyChecking=accept-new"
+ansible_host: >-
+  {{ vcorp_ipv4_cidr.split('/')[0] if vcorp_ipv4_cidr is defined else
+     (terraform_service_ip_assignments | selectattr('hostname', 'equalto', hostname)
+      | map(attribute='ip_address') | first) }}

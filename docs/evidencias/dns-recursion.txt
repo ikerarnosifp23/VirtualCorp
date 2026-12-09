@@ -1,0 +1,5 @@
+== Desde 192.168.99.1 (fuera de VirtualCorp)
+;; ->>HEADER<<- opcode: QUERY, status: REFUSED, id: 58716
+;; ->>HEADER<<- opcode: QUERY, status: REFUSED, id: 45337
+== Desde 10.3.0.136 (dhcp01, dentro de VirtualCorp)
+;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 50338

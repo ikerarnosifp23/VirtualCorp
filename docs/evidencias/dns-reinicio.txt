@@ -1,0 +1,10 @@
+== Reinicio de dns01 (pct reboot 202) mié 09 dic 2026 20:02:56 CET
+status: running
+10.3.0.137
+websrv.ikerarnosifp23.com.
+10.3.0.197
+10.3.2.65
+172.66.147.243
+104.20.23.154
+active
+enabled

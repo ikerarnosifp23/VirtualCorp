@@ -1,0 +1,18 @@
+== ikerarnosifp23.lan
+dns01.ikerarnosifp23.lan. hostmaster.ikerarnosifp23.lan. 156165987 3600 900 604800 300
+dns01.ikerarnosifp23.lan.
+== ikerarnosifp23.com
+dns01.ikerarnosifp23.lan. hostmaster.ikerarnosifp23.lan. 156165987 3600 900 604800 300
+dns01.ikerarnosifp23.lan.
+== planta00.ikerarnosifp23.lan
+dns01.ikerarnosifp23.lan. hostmaster.ikerarnosifp23.lan. 156165987 3600 900 604800 300
+dns01.ikerarnosifp23.lan.
+== planta01.ikerarnosifp23.lan
+dns01.ikerarnosifp23.lan. hostmaster.ikerarnosifp23.lan. 156165987 3600 900 604800 300
+dns01.ikerarnosifp23.lan.
+== planta02.ikerarnosifp23.lan
+dns01.ikerarnosifp23.lan. hostmaster.ikerarnosifp23.lan. 156165987 3600 900 604800 300
+dns01.ikerarnosifp23.lan.
+== planta03.ikerarnosifp23.lan
+dns01.ikerarnosifp23.lan. hostmaster.ikerarnosifp23.lan. 156165987 3600 900 604800 300
+dns01.ikerarnosifp23.lan.

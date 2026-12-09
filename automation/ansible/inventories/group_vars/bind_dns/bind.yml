@@ -1,0 +1,27 @@
+# =========================================================
+# BIND9 - delegación 03
+# Los registros A salen de configs/address-plan.tsv
+# =========================================================
+bind_delegacio: ikerarnosifp23          # zonas ikerarnosifp23.com y ikerarnosifp23.lan
+bind_ns_ip: 10.3.0.137
+
+# Redes de confianza: pueden consultar y usar la recursión
+# (10.3.0.0/16 incluye todas las LAN, los enlaces y la VPN 10.3.10.0/24)
+bind_trusted_networks:
+  - 10.3.0.0/16
+
+bind_forwarders:
+  - 8.8.8.8
+
+# Red del plan -> subzona de planta (dirección forma parte de la planta 3)
+bind_floor_zones:
+  pl0: planta00
+  pl1: planta01
+  pl2: planta02
+  pl3: planta03
+  pl3_direccio: planta03
+
+# Redes cuyos equipos van en la zona interna <delegación>.lan
+bind_lan_networks: [privada, dmz]
+# Redes cuyos equipos se publican en la zona <delegación>.com
+bind_com_networks: [dmz]

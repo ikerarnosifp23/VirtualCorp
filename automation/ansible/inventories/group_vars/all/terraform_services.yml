@@ -1,0 +1,7 @@
+# IP que debe recibir por reserva DHCP cada servicio de Terraform sin IP estática.
+# (La MAC la pone Terraform; aquí solo va la IP del plan.)
+terraform_service_ip_assignments:
+  - { hostname: dns01, ip_address: 10.3.0.137 }
+
+# Contenedor de dns01 en Proxmox (para renovar su lease la primera vez)
+dns01_vm_id: 202

@@ -72,3 +72,34 @@ variable "dhcp01" {
     datastore = "local-lvm"
   }
 }
+
+variable "dns01" {
+  description = "Plan del contenedor dns01 (IPv4 por DHCP: reserva de Kea a 10.3.0.137)"
+  type = object({
+    vm_id       = number
+    hostname    = string
+    mac_address = string
+    bridge      = string
+    cores       = number
+    memory      = number
+    disk_size   = number
+    datastore   = string
+  })
+  default = {
+    vm_id = 202
+    # MAC local (bit 02) y fija: 03 = delegación, 00:89 = 0x89 = 137 (.137)
+    mac_address = "02:00:00:03:00:89"
+    hostname    = "dns01"
+    bridge      = "vmbr0"
+    cores       = 1
+    memory      = 512
+    disk_size   = 6
+    datastore   = "local-lvm"
+  }
+}
+
+variable "services_network" {
+  description = "Red de VirtualCorp a la que se conectan los contenedores (nombre del plan)"
+  type        = string
+  default     = "privada"
+}

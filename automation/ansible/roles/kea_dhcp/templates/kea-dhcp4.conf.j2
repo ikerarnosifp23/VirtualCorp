@@ -2,7 +2,9 @@
 {
   "Dhcp4": {
     "interfaces-config": {
-      "interfaces": [ "{{ kea_interface }}" ]
+      "interfaces": [ "{{ kea_interface }}" ],
+      "service-sockets-max-retries": 60,
+      "service-sockets-retry-wait-time": 5000
     },
     "lease-database": {
       "type": "memfile",
@@ -21,6 +23,7 @@
     "subnet4": [
 {% for s in kea_subnets %}
 {%   set res = address_reservations | selectattr('1', 'equalto', s.name) | list %}
+{%   set tf = kea_tf_reservations | default([]) | selectattr('network', 'equalto', s.name) | list %}
       {
         "id": {{ s.id }},
         "subnet": "{{ s.subnet }}",
@@ -29,7 +32,10 @@
         "option-data": [ { "name": "routers", "data": "{{ s.gateway }}" } ],
         "reservations": [
 {%   for r in res %}
-          { "hostname": "{{ r[0] }}", "hw-address": "{{ r[3] }}", "ip-address": "{{ r[2] }}" }{{ "," if not loop.last }}
+          { "hostname": "{{ r[0] }}", "hw-address": "{{ r[3] }}", "ip-address": "{{ r[2] }}" }{{ "," if not loop.last or tf }}
+{%   endfor %}
+{%   for r in tf %}
+          { "hostname": "{{ r.hostname }}", "hw-address": "{{ r.mac }}", "ip-address": "{{ r.ip }}" }{{ "," if not loop.last }}
 {%   endfor %}
         ]
       }{{ "," if not loop.last }}

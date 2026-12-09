@@ -208,3 +208,4 @@ __pycache__/
 venv/
 .venv/
 
+automation/ansible/inventories/proxmox_lxc.yml

@@ -1,0 +1,9 @@
+// Generado por Ansible (rol bind_dns). No editar a mano.
+// Zonas autoritativas de la delegación {{ bind_delegacio }}
+{% for z in bind_zones %}
+
+zone "{{ z.name }}" {
+    type primary;
+    file "{{ bind_zone_dir }}/db.{{ z.name }}";
+};
+{% endfor %}
