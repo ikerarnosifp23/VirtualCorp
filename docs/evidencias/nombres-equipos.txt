@@ -1,0 +1,4 @@
+10.3.0.134 -> dbsrv | 127.0.1.1	dbsrv
+10.3.3.65 -> printer3 | 127.0.1.1	printer3
+10.3.3.70 -> dept1 | 127.0.1.1	dept1
+10.3.3.140 -> direccio1 | 127.0.1.1	direccio1

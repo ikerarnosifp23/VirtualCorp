@@ -1,0 +1,82 @@
+---
+# =========================================================
+# Pone a cada equipo clonado su nombre de VirtualBox
+# (los clones heredan tpl-debian-server / tpl-debian-desktop).
+# Solo cambia los equipos que están encendidos.
+# =========================================================
+
+- name: 1. Buscar la IP de cada equipo encendido
+  hosts: localhost
+  gather_facts: false
+  vars:
+    equipment_file: "{{ inventory_dir }}/../../../configs/equipment.conf"
+    equipment: >-
+      {{ lookup('file', equipment_file).splitlines()
+         | reject('match', '^\s*(#|$)') | map('split') | list }}
+  tasks:
+    - name: Consultar cada equipo en VirtualBox
+      ansible.builtin.command:
+        argv: ["{{ vboxmanage_bin }}", showvminfo, "{{ item[0] }}", --machinereadable]
+      loop: "{{ equipment }}"
+      loop_control:
+        label: "{{ item[0] }}"
+      register: vbox_info
+      changed_when: false
+
+    - name: Leer las concesiones de Kea en dhcp01
+      ansible.builtin.command: cat /var/lib/kea/kea-leases4.csv
+      delegate_to: dhcp01
+      register: kea_leases
+      changed_when: false
+
+    # Columnas del fichero: address,hwaddr,...,state (la 10). state 0 = concesión válida.
+    # Si una MAC sale varias veces, se queda la última (la más nueva).
+    - name: Relacionar cada MAC con su IP
+      ansible.builtin.set_fact:
+        mac_to_ip: "{{ mac_to_ip | default({}) | combine({item.split(',')[1]: item.split(',')[0]}) }}"
+      loop: "{{ kea_leases.stdout_lines[1:] }}"
+      loop_control:
+        label: "{{ item.split(',')[0] }}"
+      when: item.split(',') | length > 9 and item.split(',')[9] == '0'
+
+    - name: Añadir al inventario los equipos encendidos
+      ansible.builtin.add_host:
+        name: "{{ item.item[0] }}"
+        groups: equipos
+        ansible_host: "{{ mac_to_ip[_mac] }}"
+        ansible_user: sysadmin
+        ansible_ssh_private_key_file: "{{ lookup('env', 'HOME') }}/.ssh/vcorp_sysadmin"
+        # Por la VPN solo se llega a la red privada; al resto se entra saltando por dbsrv
+        ansible_ssh_common_args: >-
+          -o StrictHostKeyChecking=accept-new
+          {{ '' if item.item[4] == 'privada' else
+             '-o ProxyCommand="ssh -i ' ~ lookup('env', 'HOME') ~ '/.ssh/vcorp_sysadmin -o StrictHostKeyChecking=accept-new -W %h:%p sysadmin@10.3.0.134"' }}
+      loop: "{{ vbox_info.results }}"
+      loop_control:
+        label: "{{ item.item[0] }}"
+      vars:
+        _mac: "{{ (item.stdout | regex_search('macaddress1=\"([0-9A-F]+)\"', '\\1') | first | lower) | regex_replace('(..)(?!$)', '\\1:') }}"
+      when:
+        - "'VMState=\"running\"' in item.stdout"
+        - _mac in mac_to_ip
+      changed_when: false
+
+    - name: Equipos que se van a cambiar
+      ansible.builtin.debug:
+        msg: "{{ item }} -> {{ hostvars[item].ansible_host }}"
+      loop: "{{ groups['equipos'] | default([]) }}"
+
+- name: 2. Poner el nombre a cada equipo
+  hosts: equipos
+  gather_facts: false
+  become: true
+  tasks:
+    - name: Cambiar el nombre del equipo
+      ansible.builtin.hostname:
+        name: "{{ inventory_hostname }}"
+
+    - name: Cambiar el nombre también en /etc/hosts
+      ansible.builtin.lineinfile:
+        path: /etc/hosts
+        regexp: '^127\.0\.1\.1\s'
+        line: "127.0.1.1\t{{ inventory_hostname }}"

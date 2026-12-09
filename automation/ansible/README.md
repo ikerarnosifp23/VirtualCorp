@@ -165,7 +165,7 @@ En `docs/evidencias/dhcp-clientes.txt` y `dhcp-reserva.txt`:
 - **El contenedor no tenía red.** La red interna de VirtualBox descarta las tramas con otra MAC. Lo he solucionado poniendo la tarjeta de pve01 en modo promiscuo (`--nicpromisc1 allow-all`), y ahora está en `deploy_pve01.sh`.
 - **Los clones tenían MAC aleatorias.** Les pongo la del plan con el rol `vbox_macs`.
 - **La red del instituto cortaba algunas descargas** (Terraform y la plantilla). Repitiendo la descarga funcionó.
-- **Los escritorios se llaman `tpl-debian-desktop`.** Heredan el nombre del template. Queda pendiente cambiarlo.
+- **Los escritorios se llaman `tpl-debian-desktop`.** Heredan el nombre del template (también los servidores, que se llamaban `tpl-debian-server`). Lo he arreglado después con `make set_hostnames` (`playbooks/set_hostnames.yml`): mira en VirtualBox qué equipos están encendidos y su MAC, busca su IP en las concesiones de Kea, y les pone su nombre y la línea `127.0.1.1` de `/etc/hosts`. Se hace por tandas para no llenar la RAM. Evidencia en `docs/evidencias/nombres-equipos.txt`.
 
 # Actividad 5 - DNS con BIND9
 

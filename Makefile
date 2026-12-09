@@ -13,7 +13,7 @@ export PROXMOX_ASSISTANT_VERSION PROXMOX_ASSISTANT_URL PROXMOX_ASSISTANT_SHA256 
 BASH_DIR := $(PROJECT_ROOT)/infrastructure/bash
 BOOTSTRAP_DIR := $(PROJECT_ROOT)/automation/scripts/bootstrap
 
-.PHONY: help deploy-routers delete-routers reset-routers reset_routers ssh-keys routeros-box download-isos create_templates deploy_equipment deploy_dhcp deploy_dns
+.PHONY: help deploy-routers delete-routers reset-routers reset_routers ssh-keys routeros-box download-isos create_templates deploy_equipment deploy_dhcp deploy_dns set_hostnames
 
 help:
 	@printf '%s\n' \
@@ -60,3 +60,6 @@ deploy_dhcp:
 deploy_dns:
 	cd infrastructure/terraform/proxmox && terraform init -input=false && terraform apply -auto-approve -var-file=terraform.local.tfvars
 	cd automation/ansible && ansible-galaxy collection install -r requirements.yml && ansible-playbook playbooks/configure_dhcp_dns.yml
+
+set_hostnames:
+	cd automation/ansible && ansible-playbook playbooks/set_hostnames.yml
